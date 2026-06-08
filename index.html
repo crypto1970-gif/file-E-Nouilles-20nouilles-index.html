@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elvebredd - Nouille Nouille Value Version</title>
+    <style>
+        :root {
+            --bg-color: #0a0716;
+            --panel-bg: #120c24;
+            --cell-bg: #191135;
+            --cell-hover: #221849;
+            --border-color: #261b4e;
+            --cyan: #00f0ff;
+            --gold: #ffb700;
+            --text: #f0ecfc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: var(--cyan);
+            margin-bottom: 5px;
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+            font-size: 2.5rem;
+            text-align: center;
+        }
+
+        .desc {
+            opacity: 0.6;
+            font-style: italic;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .calculator {
+            background-color: var(--panel-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 900px;
+            padding: 25px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.8);
+            box-sizing: border-box;
+        }
+
+        /* BARRE DE SCORE */
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(90deg, #160e2e 0%, #25184d 50%, #160e2e 100%);
+            padding: 15px 30px;
+            border-radius: 50px;
+            border: 1px solid #312163;
+            margin-bottom: 30px;
+        }
+
+        .score {
+            font-size: 2.2rem;
+            font-weight: bold;
+            font-family: monospace;
+            min-width: 100px;
+        }
+
+        #scoreLeft { color: var(--cyan); text-align: left; }
+        #scoreRight { color: var(--gold); text-align: right; }
+
+        .status-box {
+            text-align: center;
+            padding: 0 10px;
+        }
+
+        #tradeStatus {
+            font-size: 1.2rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #888;
+        }
+
+        /* GRILLES DE TRADES */
+        .trade-zone {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .grid-box {
+            width: 44%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .grid-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #7b7393;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .grid-9 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background-color: #080512;
+            padding: 8px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .cell {
+            background-color: var(--cell-bg);
+            aspect-ratio: 1;
+            border-radius: 8px;
+            border: 1px solid #231847;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .cell:hover {
+            background-color: var(--cell-hover);
+            border-color: var(--cyan);
+        }
+
+        .cell .plus {
+            font-size: 2rem;
+            color: #3b2b6b;
+            font-weight: 300;
+        }
+
+        /* AFFICHAGE DU PET */
+        .pet-in-cell {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+
+        .pet-icon {
+            font-size: 1.8rem;
+            margin-bottom: 2px;
+        }
+
+        .pet-name-display {
+            font-size: 0.65rem;
+            text-align: center;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+
+        .pet-v {
+            position: absolute;
+            bottom: 4px;
+            background: rgba(5, 3, 10, 0.85);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            font-size: 0.65rem;
+            padding: 1px 4px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .cell-remove {
+            position: absolute;
+            top: 2px;
+            right: 5px;
+            color: #ff4d4d;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: none;
+            z-index: 5;
+        }
+
+        .cell:hover .cell-remove {
+            display: block;
+        }
+
+        .center-vs {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #241947;
+            font-family: monospace;
+        }
+
+        /* POPUP DE SÉLECTION */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background-color: var(--panel-bg);
+            border: 2px solid var(--cyan);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 550px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--cyan);
+        }
+
+        .close-modal {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .close-modal:hover { color: white; }
+
+        .pet-selector-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .select-card {
+            background-color: var(--cell-bg);
+            border: 1px solid #231847;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .select-card:hover {
+            background-color: #25194f;
+            border-color: var(--gold);
+        }
+
+        .select-name {
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+            color: #fff;
+        }
+
+        .select-val {
+            font-size: 0.65rem;
+            color: var(--gold);
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🐸 NOUILLE NOUILLE VALUE 🍜</h1>
+    <div class="desc">Le seul vrai simulateur de trade basé sur le cours mondial de la Bullfrog Dédicacée</div>
+
+    <div class="calculator">
+        
+        <div class="score-board">
+            <div class="score" id="scoreLeft">0.0000</div>
+            <div class="status-box">
+                <div id="tradeStatus">FAIR</div>
+            </div>
+            <div class="score" id="scoreRight">0.0000</div>
+        </div>
+
+        <div class="trade-zone">
+            
+            <div class="grid-box">
+                <div class="grid-title">VOTRE OFFRE</div>
+                <div class="grid-9" id="gridLeft"></div>
+            </div>
+
+            <div class="center-vs">VS</div>
+
+            <div class="grid-box">
+                <div class="grid-title">LEUR OFFRE</div>
+                <div class="grid-9" id="gridRight"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="modal" id="petModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Choisir un Pet à ajouter</div>
+                <span class="close-modal" id="closeModal">&times;</span>
+            </div>
+            <div class="pet-selector-grid" id="modalGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data ajustée : 1 Shadow Dragon = 0.3 NND. Tous les High-Tiers et Mid-Tiers principaux y sont !
+        const availablePets = [
+            { id: "bullfrog", name: "Nouille Nouille ✨", icon: "🐸", value: 1.0 },
+            
+            // --- HIGH TIERS ---
+            { id: "shadow", name: "Shadow Dragon", icon: "🐉", value: 0.3 },
+            { id: "bat", name: "Bat Dragon", icon: "🦇", value: 0.27 },
+            { id: "giraffe", name: "Giraffe", icon: "🦒", value: 0.15 },
+            { id: "frost", name: "Frost Dragon", icon: "❄️", value: 0.09 },
+            { id: "owl", name: "Owl", icon: "🦉", value: 0.072 },
+            { id: "parrot", name: "Parrot", icon: "🦜", value: 0.057 },
+            { id: "evil", name: "Evil Unicorn", icon: "🦅", value: 0.046 },
+            { id: "crow", name: "Crow", icon: "🐦", value: 0.044 },
+
+            // --- MID TIERS ---
+            { id: "hedgehog", name: "Hedgehog", icon: "🦣", value: 0.012 },
+            { id: "arctic", name: "Arctic Reindeer", icon: "🦌", value: 0.009 },
+            { id: "turtle", name: "Turtle", icon: "🐢", value: 0.0042 },
+            { id: "cow", name: "Cow", icon: "🐄", value: 0.0035 },
+            { id: "kangaroo", name: "Kangaroo", icon: "🦘", value: 0.0029 },
+            { id: "ssbd", name: "SSBD", icon: "🍓", value: 0.001 }
+        ];
+
+        let leftGridState = Array(9).fill(null);
+        let rightGridState = Array(9).fill(null);
+        let activeTarget = { side: null, index: null };
+
+        function initGrids() {
+            renderGrid('Left', leftGridState);
+            renderGrid('Right', rightGridState);
+            setupModalList();
+            updateScores();
+        }
+
+        function renderGrid(side, stateArray) {
+            const gridElement = document.getElementById(`grid${side}`);
+            gridElement.innerHTML = '';
+
+            stateArray.forEach((pet, index) => {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                
+                if (pet === null) {
+                    cell.innerHTML = '<span class="plus">+</span>';
+                    cell.onclick = () => openSelector(side, index);
+                } else {
+                    cell.innerHTML = `
+                        <div class="pet-in-cell">
+                            <span class="cell-remove">&times;</span>
+                            <span class="pet-icon">${pet.icon}</span>
+                            <span class="pet-name-display">${pet.name}</span>
+                            <span class="pet-v">${pet.value}</span>
+                        </div>
+                    `;
+                    cell.onclick = () => removePet(side, index);
+                }
+                gridElement.appendChild(cell);
+            });
+        }
+
+        function setupModalList() {
+            const modalGrid = document.getElementById('modalGrid');
+            modalGrid.innerHTML = '';
+
+            availablePets.forEach(pet => {
+                const card = document.createElement('div');
+                card.className = 'select-card';
+                card.innerHTML = `
+                    <span style="font-size:1.8rem;">${pet.icon}</span>
+                    <div class="select-name">${pet.name}</div>
+                    <div class="select-val">${pet.value} NND</div>
+                `;
+                card.onclick = () => selectPetForCell(pet);
+                modalGrid.appendChild(card);
+            });
+        }
+
+        function openSelector(side, index) {
+            activeTarget.side = side;
+            activeTarget.index = index;
+            document.getElementById('petModal').style.display = 'flex';
+        }
+
+        function selectPetForCell(pet) {
+            if (activeTarget.side === 'Left') {
+                leftGridState[activeTarget.index] = pet;
+            } else {
+                rightGridState[activeTarget.index] = pet;
+            }
+            document.getElementById('petModal').style.display = 'none';
+            initGrids();
+        }
+
+        function removePet(side, index) {
+            if (side === 'Left') {
+                leftGridState[index] = null;
+            } else {
+                rightGridState[index] = null;
+            }
+            initGrids();
+        }
+
+        function updateScores() {
+            let totalLeft = leftGridState.reduce((sum, pet) => sum + (pet ? pet.value : 0), 0);
+            let totalRight = rightGridState.reduce((sum, pet) => sum + (pet ? pet.value : 0), 0);
+
+            document.getElementById('scoreLeft').innerText = totalLeft.toFixed(4);
+            document.getElementById('scoreRight').innerText = totalRight.toFixed(4);
+
+            const statusLabel = document.getElementById('tradeStatus');
+
+            if (totalLeft === 0 && totalRight === 0) {
+                statusLabel.innerText = "FAIR";
+                statusLabel.style.color = "#888";
+            } else if (Math.abs(totalLeft - totalRight) < 0.0001) {
+                statusLabel.innerText = "FAIR";
+                statusLabel.style.color = "#00ff66";
+            } else if (totalLeft > totalRight) {
+                statusLabel.innerText = "LOSE (Tu perds tes nouilles)";
+                statusLabel.style.color = "#ff4d4d";
+            } else {
+                statusLabel.innerText = "BIG WIN (Braquage de nouilles)";
+                statusLabel.style.color = "#00f0ff";
+            }
+        }
+
+        document.getElementById('closeModal').onclick = () => {
+            document.getElementById('petModal').style.display = 'none';
+        };
+
+        window.onclick = (event) => {
+            const modal = document.getElementById('petModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+
+        initGrids();
+    </script>
+</body>
+</html>
